@@ -1,0 +1,112 @@
+
+<header class="brand-header">
+
+  <!-- Título -->
+  <div class="brand">
+    <h1 class="brand-title" routerLink="/home">
+      Tienda de Ropa
+    </h1>
+  </div>
+
+  <!-- Navegación central -->
+  <nav class="category-menu">
+
+    <a routerLink="/productos/mujer">
+      Mujer
+    </a>
+
+    <a routerLink="/productos/hombre">
+      Hombre
+    </a>
+
+    <a routerLink="/productos/ninos">
+      Niños
+    </a>
+
+  </nav>
+
+  <!-- Carrito -->
+  <div class="cart" (click)="toggleCart()">
+    🛒
+  </div>
+
+</header>
+
+
+<!-- MODAL DEL CARRITO -->
+@if (showCart) {
+
+  <div
+    class="cart-overlay"
+    (click)="closeCart()"
+  >
+
+    <div
+      class="cart-modal"
+      (click)="$event.stopPropagation()"
+    >
+
+      <!-- Botón cerrar -->
+      <button
+        class="close-cart"
+        (click)="closeCart()"
+      >
+        ✕
+      </button>
+
+      <h2>Mi carrito</h2>
+
+      <!-- PRODUCTOS -->
+      @for (item of cartProducts; track item.product?._id) {
+
+        <div class="cart-item">
+
+          <!-- Imagen -->
+          @if (item.product) {
+            <img
+              [src]="item.product.imageUrl"
+              [alt]="item.product.name"
+            >
+          }
+
+          <!-- Información -->
+          <div class="cart-item-info">
+
+            @if (item.product) {
+              <h3>{{ item.product.name }}</h3>
+
+              <p>${{ item.product.price }}</p>
+            }
+
+            <p>
+              Cantidad: {{ item.quantity }}
+            </p>
+
+          </div>
+
+          <!-- Eliminar producto -->
+          @if (item.product) {
+            <button
+              class="remove-item"
+              (click)="removeFromCart(item.product._id)"
+            >
+              ✕
+            </button>
+          }
+
+        </div>
+
+      } @empty {
+
+        <!-- CARRITO VACÍO -->
+        <div class="empty-cart">
+          <p>Tu carrito está vacío 🛒</p>
+        </div>
+
+      }
+
+    </div>
+
+  </div>
+
+}

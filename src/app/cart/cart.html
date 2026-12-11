@@ -1,0 +1,54 @@
+
+<div class="cart-container">
+
+  <h2>Mi carrito</h2>
+
+  <!-- Carrito vacío -->
+  @if (cart.items.length === 0) {
+    <div>
+      <p>Tu carrito está vacío.</p>
+    </div>
+  }
+
+  <!-- Productos -->
+  @for (item of cart.items; track item.productId._id) {
+    <div class="cart-item">
+
+      <img
+        [src]="item.productId.imageUrl"
+        [alt]="item.productId.name"
+      >
+
+      <div class="cart-info">
+
+        <h3>{{ item.productId.name }}</h3>
+
+        <p>Precio: ${{ item.productId.price }}</p>
+
+        <p>Cantidad: {{ item.quantity }}</p>
+
+        <p>
+          Subtotal: ${{ item.productId.price * item.quantity }}
+        </p>
+
+        <button
+          class="button1"
+          type="button"
+          (click)="eliminar(item.productId._id)"
+        >
+          x
+        </button>
+
+      </div>
+    </div>
+  }
+
+  <!-- Total -->
+  @if (cart.items.length > 0) {
+    <div class="cart-total">
+      <h3>Total: ${{ calcularTotal() }}</h3>
+    </div>
+  }
+
+</div>
+

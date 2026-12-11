@@ -1,0 +1,27 @@
+
+ 
+<section class="hero">
+
+
+  <div class="hero-content">
+
+    <form class="search-box" (ngSubmit)="buscar()">
+
+      <input
+        type="text"
+        placeholder="Buscar productos..."
+        name="busqueda"
+        [(ngModel)]="textoBusqueda"
+      >
+
+      <button type="submit">
+        Buscar
+      </button>
+
+    </form>
+
+  </div>
+
+</section>
+
+<app-product-carousel></app-product-carousel>
