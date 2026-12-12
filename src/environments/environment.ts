@@ -1,4 +1,4 @@
-
 export const environment = {
-  production: false,
-  apiUrl: 'http://localhost:4200'}
+  production: true,
+  apiUrl: 'https://eccomerce-backend-0750.onrender.com'
+};
