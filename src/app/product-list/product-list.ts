@@ -1,8 +1,8 @@
-
 import {
   Component,
   OnInit,
-  inject
+  inject,
+  ChangeDetectorRef
 } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
@@ -12,87 +12,110 @@ import { ProductService } from '../core/services/product';
 import { CartService } from '../core/services/cart';
 import { Product } from '../models/product.model';
 
+import { combineLatest } from 'rxjs';
+
 @Component({
   selector: 'app-product-list',
   standalone: true,
-  imports: [
-    CommonModule
-  ],
+  imports: [CommonModule],
   templateUrl: './product-list.html',
   styleUrl: './product-list.scss'
 })
 export class ProductListComponent implements OnInit {
 
+  // Servicios
   private productService = inject(ProductService);
   private route = inject(ActivatedRoute);
   private cartService = inject(CartService);
 
+  // Detectar cambios en Angular
+  private cdr = inject(ChangeDetectorRef);
+
+  // Lista de productos
   products: Product[] = [];
 
-  // Agregar producto al carrito
-  addToCart(product: Product): void {
+  // Estado de carga
+  loading = true;
 
-    console.log('Producto seleccionado:', product);
-    console.log('ID del producto:', product._id);
+  ngOnInit(): void {
 
-    if (!product._id) {
-      console.error('El producto no tiene ID');
-      return;
-    }
+    this.loading = true;
 
-    this.cartService.addToCart(product._id).subscribe({
+    combineLatest([
+      this.productService.getProducts(),
+      this.route.paramMap
+    ]).subscribe({
 
-      next: (response) => {
-        console.log('Producto agregado al carrito:', response);
+      next: ([res, params]) => {
+
+        const category = params.get('category');
+
+        // Filtrar productos por categoría
+        this.products = category
+          ? res.filter(product =>
+              product.category?.toLowerCase() ===
+              category.toLowerCase()
+            )
+          : res;
+
+        // Finalizar carga
+        this.loading = false;
+
+        console.log(
+          'Productos mostrados:',
+          this.products
+        );
+
+        // Notificar a Angular que debe actualizar la vista
+        this.cdr.markForCheck();
+
       },
 
-      error: (error: unknown) => {
-        console.error('Error agregando al carrito:', error);
+      error: (err: unknown) => {
+
+        console.error(
+          'Error al cargar productos:',
+          err
+        );
+
+        this.loading = false;
+
+        this.cdr.markForCheck();
+
       }
 
     });
 
   }
 
-  // Obtener productos y filtrar por categoría
-  ngOnInit(): void {
+  // Agregar productos al carrito
+  addToCart(product: Product): void {
 
-    this.productService.getProducts().subscribe({
+    if (!product._id) {
 
-      next: (res: Product[]) => {
+      console.error('El producto no tiene ID');
+      return;
 
-        console.log('Productos recibidos:', res);
+    }
 
-        this.route.paramMap.subscribe(params => {
+    this.cartService.addToCart(product._id).subscribe({
 
-          const category = params.get('category');
+      next: response => {
 
-          if (category) {
-
-            this.products = res.filter(
-              product =>
-                product.category?.toLowerCase() === category.toLowerCase()
-            );
-
-          } else {
-
-            this.products = res;
-
-          }
-
-          console.log('Categoría de la URL:', category);
-
-console.log(
-  'Categorías disponibles:',
-  res.map(product => product.category)
-);
-
-        });
+        console.log(
+          'Producto agregado:',
+          response
+        );
 
       },
 
-      error: (err: unknown) => {
-        console.error('Error al cargar productos:', err);
+      error: (error: unknown) => {
+
+        console.error(
+          'Error agregando al carrito:',
+          error
+        );
+
       }
 
     });

@@ -1,4 +1,3 @@
-
 import {
   Component,
   OnInit,
@@ -6,7 +5,8 @@ import {
   ElementRef,
   ViewChild,
   inject,
-  HostListener
+  HostListener,
+  ChangeDetectorRef
 } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
@@ -17,16 +17,20 @@ import { MatIconModule } from '@angular/material/icon';
 @Component({
   selector: 'app-product-carousel',
   standalone: true,
-  imports: [CommonModule, MatIconModule ],
+  imports: [CommonModule, MatIconModule],
   templateUrl: './product-carousel.html',
   styleUrl: './product-carousel.scss'
 })
-export class ProductCarouselComponent implements OnInit, AfterViewInit {
+export class ProductCarouselComponent
+  implements OnInit, AfterViewInit {
 
   private productService = inject(ProductService);
+  private cdr = inject(ChangeDetectorRef);
 
   productos: Product[] = [];
   productosCarrusel: Product[] = [];
+
+  loading = true;
 
   currentIndex = 0;
   cardWidth = 0;
@@ -42,7 +46,6 @@ export class ProductCarouselComponent implements OnInit, AfterViewInit {
     this.actualizarAncho();
   }
 
-  // Actualizar ancho cuando cambia la pantalla
   @HostListener('window:resize')
   onResize(): void {
     this.actualizarAncho();
@@ -55,40 +58,63 @@ export class ProductCarouselComponent implements OnInit, AfterViewInit {
     }
   }
 
-  // Mover el carrusel
   get transformStyle(): string {
     return `translateX(-${this.currentIndex * this.cardWidth}px)`;
   }
 
-  // Avanzar
   nextSlide(): void {
     if (this.currentIndex < this.productosCarrusel.length - 1) {
       this.currentIndex++;
     }
   }
 
-  // Retroceder
   prevSlide(): void {
     if (this.currentIndex > 0) {
       this.currentIndex--;
     }
   }
 
-  // Cargar productos desde el backend
   cargarProductos(): void {
+
+    this.loading = true;
+
     this.productService.getProducts().subscribe({
 
       next: (data: Product[]) => {
-        console.log('PRODUCTOS DEL CARRUSEL:', data);
 
-        this.productos = data;
-        this.productosCarrusel = data;
+        console.log(
+          'PRODUCTOS DEL CARRUSEL:',
+          data
+        );
+
+        this.productos = [...data];
+        this.productosCarrusel = [...data];
+
+        this.loading = false;
+
+        this.cdr.markForCheck();
+
+        setTimeout(() => {
+          this.actualizarAncho();
+        });
+
       },
 
       error: (error) => {
-        console.error('Error al cargar los productos:', error);
+
+        console.error(
+          'Error al cargar los productos:',
+          error
+        );
+
+        this.loading = false;
+
+        this.cdr.markForCheck();
+
       }
 
     });
+
   }
+
 }

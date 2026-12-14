@@ -3,7 +3,7 @@
     class="carousel-track"
     [style.transform]="transformStyle"
     [style.transition]="'transform 0.3s ease'">
-
+     
     <div class="product-card" *ngFor="let producto of productosCarrusel">
       <img [src]="producto.imageUrl" [alt]="producto.name">
     </div>
